@@ -1,0 +1,5 @@
+include manifest.yaml
+include assets/espl.svg
+include LICENSE NOTICE
+include .gitignore
+include requirements-host-validation.txt

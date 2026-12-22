@@ -1,0 +1,332 @@
+apiVersion: v1
+kind: MessagePlatformAdapter
+
+metadata:
+  name: espl
+  label:
+    en_US: E-SP-Line2 (ESPL)
+    zh_Hans: E-SP-Line2（ESPL）
+    zh_Hant: E-SP-Line2（ESPL）
+    ja_JP: E-SP-Line2（ESPL）
+  description:
+    en_US: E-SP-Line2 e-commerce message adapter over ESPL v3, with customer-service events and inactive-field tool calls
+    zh_Hans: E-SP-Line2 电商消息适配器，走 ESPL v3 协议，支持客服事件与 inactive-field 工具调用
+    zh_Hant: E-SP-Line2 電商訊息轉接器，走 ESPL v3 協定，支援客服事件與 inactive-field 工具呼叫
+    ja_JP: E-SP-Line2 の EC メッセージアダプター（ESPL v3）。カスタマーサービスイベントと inactive-field ツール呼び出しに対応
+  icon: assets/espl.svg
+
+spec:
+  categories:
+    - ecommerce
+    - protocol
+  config:
+    - name: connection_mode
+      label:
+        en_US: Connection mode
+        zh_Hans: 连接模式
+        zh_Hant: 連線模式
+        ja_JP: 接続方式
+      description:
+        en_US: server — LangBot listens and the E-SP-Line2 client connector dials in. client — LangBot dials the E-SP-Line2 adapter gateway. Both are WebSocket only.
+        zh_Hans: server —— LangBot 监听，由 E-SP-Line2 的 client 接入器反向连接进来；client —— LangBot 主动连接 E-SP-Line2 适配器网关。两者都只走 WebSocket。
+        zh_Hant: server —— LangBot 監聽，由 E-SP-Line2 的 client 接入器反向連線進來；client —— LangBot 主動連線 E-SP-Line2 轉接器閘道。兩者都只走 WebSocket。
+        ja_JP: server —— LangBot が待ち受け、E-SP-Line2 のクライアントコネクターが接続します。client —— LangBot から E-SP-Line2 アダプターゲートウェイへ接続します。いずれも WebSocket のみです。
+      type: select
+      required: true
+      default: server
+      options:
+        - name: server
+          label:
+            en_US: Server — E-SP-Line2 connects to LangBot
+            zh_Hans: 服务端 —— E-SP-Line2 连接 LangBot
+            zh_Hant: 伺服端 —— E-SP-Line2 連線 LangBot
+            ja_JP: サーバー —— E-SP-Line2 から LangBot へ接続
+        - name: client
+          label:
+            en_US: Client — LangBot connects to E-SP-Line2
+            zh_Hans: 客户端 —— LangBot 连接 E-SP-Line2
+            zh_Hant: 用戶端 —— LangBot 連線 E-SP-Line2
+            ja_JP: クライアント —— LangBot から E-SP-Line2 へ接続
+    - name: host
+      label:
+        en_US: Host
+        zh_Hans: 主机
+        zh_Hant: 主機
+        ja_JP: ホスト
+      description:
+        en_US: Bind address. Keep 127.0.0.1 unless E-SP-Line2 runs on another machine, in which case bind 0.0.0.0 or the LAN address.
+        zh_Hans: 监听地址。除非 E-SP-Line2 在另一台机器上，否则保持 127.0.0.1；跨机部署时绑定 0.0.0.0 或本机局域网地址。
+        zh_Hant: 監聽位址。除非 E-SP-Line2 在另一台機器上，否則保持 127.0.0.1；跨機部署時綁定 0.0.0.0 或本機區域網路位址。
+        ja_JP: 待ち受けアドレス。E-SP-Line2 が別マシンの場合を除き 127.0.0.1 のままにしてください。その場合は 0.0.0.0 か LAN アドレスを指定します。
+      type: string
+      required: false
+      default: 127.0.0.1
+    - name: port
+      label:
+        en_US: Port
+        zh_Hans: 端口
+        zh_Hant: 連接埠
+        ja_JP: ポート
+      description:
+        en_US: WebSocket listen port in server mode; dial port in client mode when ws_url is left empty.
+        zh_Hans: server 模式下是 WebSocket 监听端口；client 模式下若 ws_url 留空，则是拨号端口。
+        zh_Hant: server 模式下是 WebSocket 監聽埠；client 模式下若 ws_url 留空，則是撥號埠。
+        ja_JP: server モードでは WebSocket 待ち受けポート。client モードで ws_url が空の場合は接続先ポート。
+      type: integer
+      required: false
+      default: 8080
+    - name: path
+      label:
+        en_US: Listen path
+        zh_Hans: 监听路径
+        zh_Hant: 監聽路徑
+        ja_JP: 待ち受けパス
+      description:
+        en_US: server mode only. adapter_id and instance_id may ride along as /ws/<adapter_id>/<instance_id> or as query parameters.
+        zh_Hans: 仅 server 模式。adapter_id 与 instance_id 可以跟着路径 /ws/<adapter_id>/<instance_id> 传入，也可以用查询参数传入。
+        zh_Hant: server 模式のみ。adapter_id と instance_id は /ws/<adapter_id>/<instance_id> の形でもクエリでも渡せます。
+        ja_JP: server モードのみ。adapter_id と instance_id はパス（/ws/<adapter_id>/<instance_id>）またはクエリで渡します。
+      type: string
+      required: false
+      default: /ws
+      show_if:
+        field: connection_mode
+        operator: eq
+        value: server
+    - name: ws_url
+      label:
+        en_US: Gateway WebSocket URL
+        zh_Hans: 网关 WebSocket 地址
+        zh_Hant: 閘道 WebSocket 位址
+        ja_JP: ゲートウェイ WebSocket URL
+      description:
+        en_US: client mode only. Full ws:// or wss:// URL. Leave empty to build it from host, port and adapter_id as ws://host:port/ws/adapter-gateway/<adapter_id>.
+        zh_Hans: 仅 client 模式。完整的 ws:// 或 wss:// 地址。留空则由 host、port 与 adapter_id 自动拼成 ws://host:port/ws/adapter-gateway/<adapter_id>。
+        zh_Hant: client 模式のみ。完全な ws:// または wss:// 位址。空の場合は host・port・adapter_id から自動生成します。
+        ja_JP: client モードのみ。完全な ws:// または wss:// URL。空の場合は host・port・adapter_id から自動生成します。
+      type: string
+      required: false
+      default: ''
+      show_if:
+        field: connection_mode
+        operator: eq
+        value: client
+    - name: key
+      label:
+        en_US: Shared key
+        zh_Hans: 共享密钥
+        zh_Hant: 共享密鑰
+        ja_JP: 共有キー
+      description:
+        en_US: Pre-shared secret checked against the ?key= query parameter or the Sec-WebSocket-Protocol handshake entry. The same value must be configured on the E-SP-Line2 side.
+        zh_Hans: 预共享密钥，校验 ?key= 查询参数或 Sec-WebSocket-Protocol 握手项。E-SP-Line2 侧必须配置同一个值。
+        zh_Hant: 預共享密鑰，校驗 ?key= 查詢參數或 Sec-WebSocket-Protocol 握手項。E-SP-Line2 側必須設定同一個值。
+        ja_JP: 事前共有の秘密値。?key= クエリか Sec-WebSocket-Protocol ハンドシェイクで照合します。E-SP-Line2 側にも同じ値を設定してください。
+      type: string
+      required: false
+      default: ''
+    - name: allow_empty_key
+      label:
+        en_US: Accept unauthenticated peers
+        zh_Hans: 允许空密钥
+        zh_Hant: 允許空密鑰
+        ja_JP: 空キーを許可
+      description:
+        en_US: When enabled an empty key is accepted. Only sensible on a loopback or otherwise trusted network.
+        zh_Hans: 开启后接受空密钥。只在回环或可信网络上合适。
+        zh_Hant: 開啟後接受空密鑰。只在回環或可信網路上合適。
+        ja_JP: 有効にすると空キーを許可します。ループバックなど信頼できるネットワークでのみ使ってください。
+      type: boolean
+      required: false
+      default: false
+    - name: adapter_id
+      label:
+        en_US: Adapter ID
+        zh_Hans: 适配器 ID
+        zh_Hant: 轉接器 ID
+        ja_JP: アダプター ID
+      description:
+        en_US: Identifier this adapter registers under on the E-SP-Line2 gateway. Required in client mode to build the dial URL and match the gateway record.
+        zh_Hans: 本适配器在 E-SP-Line2 网关上注册的标识。client 模式用它拼拨号地址并匹配网关记录。
+        zh_Hant: 本轉接器在 E-SP-Line2 閘道上註冊的識別碼。client 模式用它組撥號位址並比對閘道記錄。
+        ja_JP: このアダプターが E-SP-Line2 ゲートウェイに登録する識別子。client モードでは接続 URL の生成とゲートウェイ記録の照合に使います。
+      type: string
+      required: false
+      default: ''
+    - name: instance_id
+      label:
+        en_US: Default instance ID
+        zh_Hans: 默认实例 ID
+        zh_Hant: 預設實例 ID
+        ja_JP: 既定のインスタンス ID
+      description:
+        en_US: Fallback instance id for sends that carry no explicit target (proactive messages). Inbound traffic always uses the instance id of its own connection.
+        zh_Hans: 主动发送且没有明确目标时使用的兜底实例 ID。入站消息始终使用其所属连接的实例 ID。
+        zh_Hant: 主動傳送且沒有明確目標時使用的備援實例 ID。入站訊息一律使用其所屬連線的實例 ID。
+        ja_JP: 明示的な宛先のない送信（自発メッセージ）で使う予備のインスタンス ID。受信は常にその接続自身のインスタンス ID を使います。
+      type: string
+      required: false
+      default: ''
+    - name: heartbeat_interval
+      label:
+        en_US: Heartbeat interval (s)
+        zh_Hans: 心跳间隔（秒）
+        zh_Hant: 心跳間隔（秒）
+        ja_JP: ハートビート間隔（秒）
+      description:
+        en_US: Seconds between app-level ping frames. Must stay below the read timeout.
+        zh_Hans: 应用层 ping 帧间隔秒数。必须小于读超时。
+        zh_Hant: 應用層 ping 訊框間隔秒數。必須小於讀取逾時。
+        ja_JP: アプリ層 ping の送信間隔（秒）。読み取りタイムアウトより短くしてください。
+      type: float
+      required: false
+      default: 30
+    - name: read_timeout
+      label:
+        en_US: Read timeout (s)
+        zh_Hans: 读超时（秒）
+        zh_Hant: 讀取逾時（秒）
+        ja_JP: 読み取りタイムアウト（秒）
+      description:
+        en_US: Drop and re-dial the link after this many seconds without any inbound traffic. Must be greater than the heartbeat interval.
+        zh_Hans: 超过这么多秒没有任何入站流量就断开并重连。必须大于心跳间隔。
+        zh_Hant: これだけの秒数受信が無い場合に切断して再接続します。ハートビート間隔より大きくしてください。
+        ja_JP: この秒数だけ受信が無ければ切断して再接続します。ハートビート間隔より大きくしてください。
+      type: float
+      required: false
+      default: 90
+    - name: reconnect_delay
+      label:
+        en_US: Initial reconnect delay (s)
+        zh_Hans: 初始重连间隔（秒）
+        zh_Hant: 初始重連間隔（秒）
+        ja_JP: 再接続の初期待機（秒）
+      description:
+        en_US: First backoff step after a failed dial. Doubles per attempt up to reconnect_max_delay and carries ±20% jitter.
+        zh_Hans: 拨号失败后的第一个退避步长。每次失败翻倍直到 reconnect_max_delay，并带 ±20% 抖动。
+        zh_Hant: 撥號失敗後の最初のバックオフ幅。試行ごとに倍増し reconnect_max_delay で頭打ち、±20% のゆらぎ付き。
+        ja_JP: 接続失敗後の最初のバックオフ。試行ごとに倍増し reconnect_max_delay で打ち止め、±20% のゆらぎ付き。
+      type: float
+      required: false
+      default: 1
+    - name: reconnect_max_delay
+      label:
+        en_US: Maximum reconnect delay (s)
+        zh_Hans: 最大重连间隔（秒）
+        zh_Hant: 最大重連間隔（秒）
+        ja_JP: 再接続の最大待機（秒）
+      description:
+        en_US: Upper bound of the exponential backoff ladder.
+        zh_Hans: 指数退避的上限。
+        zh_Hant: 指數退避的上限。
+        ja_JP: 指数バックオフの上限。
+      type: float
+      required: false
+      default: 30
+    - name: tool_timeout
+      label:
+        en_US: Tool call timeout (s)
+        zh_Hans: 工具调用超时（秒）
+        zh_Hant: 工具呼叫逾時（秒）
+        ja_JP: ツール呼び出しタイムアウト（秒）
+      description:
+        en_US: Deadline for one tool_call/tool_result round trip. The pending call is failed and cleared on expiry.
+        zh_Hans: 单次 tool_call/tool_result 往返的时限。超时即判失败并清掉 pending。
+        zh_Hant: 1 回の tool_call/tool_result 往復の制限時間。逾時で失敗と判定し pending を破棄します。
+        ja_JP: 1 回のツール呼び出しの制限時間。逾時すると失敗扱いで pending を破棄します。
+      type: float
+      required: false
+      default: 15
+
+  supported_events:
+    - message.acked
+    - message.delivered
+    - message.failed
+    - message.received
+    - message.sent
+    - activity.received
+    - address.default
+    - category.recommended
+    - conversation.created
+    - item.off_shelf
+    - item.price_updated
+    - item.published
+    - item.updated
+    - login.qrcode
+    - logistics.updated
+    - media.uploaded
+    - order.cancelled
+    - order.created
+    - order.delivered
+    - order.paid
+    - order.refunded
+    - order.shipped
+    - product.updated
+    - token.refreshed
+    - trade.card.received
+    - platform.specific
+
+  supported_apis:
+    required:
+      - send_message
+      - reply_message
+    optional:
+      - reply_message_chunk
+      - call_platform_api
+
+  platform_specific_apis:
+    - action: get_product
+      description: { en_US: "Fetch one item by item_id", zh_Hans: "按 item_id 取单个商品" }
+    - action: get_product_list
+      description: { en_US: "List items, optionally filtered by keyword or category", zh_Hans: "列出商品，可按关键词或类目过滤" }
+    - action: get_order
+      description: { en_US: "Fetch one order by order_id", zh_Hans: "按 order_id 取单个订单" }
+    - action: get_logistics
+      description: { en_US: "Fetch logistics tracking for an order", zh_Hans: "查询订单物流" }
+    - action: ship_order
+      description: { en_US: "Ship an order with a tracking number", zh_Hans: "填写运单号发货" }
+    - action: update_order
+      description: { en_US: "Change an order status or remark", zh_Hans: "修改订单状态或备注" }
+    - action: get_activity
+      description: { en_US: "Fetch campaign / activity information", zh_Hans: "查询活动信息" }
+    - action: publish_item
+      description: { en_US: "Publish a new item listing", zh_Hans: "发布新商品" }
+    - action: update_item
+      description: { en_US: "Edit an existing listing", zh_Hans: "编辑已有商品" }
+    - action: update_item_price
+      description: { en_US: "Change an item price", zh_Hans: "修改商品价格" }
+    - action: get_category_recommend
+      description: { en_US: "Recommend categories for a title", zh_Hans: "按标题推荐类目" }
+    - action: get_default_address
+      description: { en_US: "Fetch the default shipping address", zh_Hans: "获取默认地址" }
+    - action: upload_media
+      description: { en_US: "Upload media and return its URL", zh_Hans: "上传媒体并取回地址" }
+    - action: refresh_token
+      description: { en_US: "Refresh the platform session token", zh_Hans: "刷新平台会话令牌" }
+    - action: get_token
+      description: { en_US: "Exchange cookies for a token", zh_Hans: "用 cookie 换取令牌" }
+    - action: login_qrcode
+      description: { en_US: "Start or poll a QR-code login", zh_Hans: "发起或轮询扫码登录" }
+    - action: get_conversation_history
+      description: { en_US: "Read a conversation page by cid", zh_Hans: "按 cid 分页读取会话历史" }
+    - action: create_conversation
+      description: { en_US: "Open a conversation with a buyer", zh_Hans: "与买家建立会话" }
+    - action: send_message
+      description: { en_US: "Send a raw gateway message by cid", zh_Hans: "按 cid 直接发送网关消息" }
+    - action: taobao_get_token
+      description: { en_US: "Taobao: exchange cookies for a token", zh_Hans: "淘宝：用 cookie 换取令牌" }
+    - action: taobao_get_goods_info
+      description: { en_US: "Taobao: fetch goods info by URL", zh_Hans: "淘宝：按链接取商品信息" }
+    - action: taobao_upload_media
+      description: { en_US: "Taobao: upload a media file", zh_Hans: "淘宝：上传媒体文件" }
+    - action: taobao_get_conversation_history
+      description: { en_US: "Taobao: read a conversation page", zh_Hans: "淘宝：分页读取会话历史" }
+    - action: taobao_create_conversation
+      description: { en_US: "Taobao: open a conversation by encrypt_uid", zh_Hans: "淘宝：按 encrypt_uid 建立会话" }
+    - action: taobao_send_message
+      description: { en_US: "Taobao: send a message by cid/toid", zh_Hans: "淘宝：按 cid/toid 发送消息" }
+
+execution:
+  python:
+    path: ./src/espl_adapter/adapter.py
+    attr: EsplAdapter

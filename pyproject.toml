@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "langbot-adapter-espl"
+version = "0.1.0"
+description = "E-SP-Line2 (ESPL v3) message platform adapter for LangBot"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "E-SP-Line2 and LangBot contributors" }]
+keywords = ["langbot", "adapter", "espl", "e-sp-line2", "ecommerce"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Framework :: AsyncIO",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Communications :: Chat",
+]
+# Versions mirror the pins LangBot itself declares
+# (LangBot/pyproject.toml: websockets>=15.0.1, pydantic>2.0), narrowed to the
+# majors the adapter is tested against.
+dependencies = [
+  "websockets>=15.0.1,<16",
+  "pydantic>=2.0,<3",
+  "langbot-plugin>=0.7.21",
+]
+
+[project.optional-dependencies]
+dev = [
+  "build>=1",
+  "setuptools>=68",
+  "wheel",
+  "pytest>=8",
+  "pytest-asyncio>=0.23",
+  "PyYAML>=6",
+]
+
+[project.urls]
+Homepage = "https://github.com/E-SP-Line2/E-SP-Line2"
+Issues = "https://github.com/E-SP-Line2/E-SP-Line2/issues"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+# setup.py stages the canonical root resources inside the installed package.
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+espl_adapter = ["assets/*", "manifest.yaml"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+filterwarnings = [
+  "ignore::DeprecationWarning",
+  "ignore::pydantic.warnings.PydanticDeprecatedSince20",
+]

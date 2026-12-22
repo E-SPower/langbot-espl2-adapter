@@ -1,0 +1,31 @@
+name: Adapter acceptance
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies and real LangBot host
+        run: python -m pip install -r requirements-host-validation.txt langbot==4.11.4
+      - name: Require host manifest validator
+        run: python -c "from langbot.pkg.discover.engine import Component; print(Component.__module__)"
+      - name: Test exact checkout
+        env:
+          PYTHONPATH: src
+        run: |
+          git rev-parse HEAD
+          python --version
+          python -m pip freeze
+          python -m pytest tests -q

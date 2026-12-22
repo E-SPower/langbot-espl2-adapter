@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="E-SP-Line2 ESPL adapter">
+  <title>E-SP-Line2</title>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#101828"/>
+  <path d="M18 20h28v5H23v6h19v5H23v6h23v5H18z" fill="#34d399"/>
+  <circle cx="46" cy="18" r="6" fill="#60a5fa"/>
+  <circle cx="46" cy="18" r="2.5" fill="#101828"/>
+</svg>

@@ -1,0 +1,19 @@
+E-SP-Line2 ESPL adapter for LangBot
+Copyright 2026 The E-SP-Line2 and LangBot contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It bundles no third-party source code. The following runtime dependencies are
+declared in pyproject.toml and installed separately by the user:
+
+  websockets   (BSD 3-Clause)  https://github.com/python-websockets/websockets
+  pydantic     (MIT)           https://github.com/pydantic/pydantic
+
+The LangBot plugin SDK (`langbot_plugin`) is provided by LangBot and licensed
+under Apache-2.0.
+
+The ESPL v3 wire protocol implemented by this adapter is specified by the
+E-SP-Line2 project (https://github.com/E-SP-Line2/E-SP-Line2).
+
+"E-SP-Line2", "LangBot", and other product names are trademarks of their
+respective owners and are used here only to describe compatibility.

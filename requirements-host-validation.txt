@@ -1,0 +1,21 @@
+# Versions used for the recorded host validation/test run (Python 3.12.13).
+# This is an evidence environment, not a copy of LangBot v4.11.4's uv.lock.
+build==1.4.0
+langbot-plugin==0.7.23
+pydantic==2.12.5
+pytest==9.0.3
+pytest-asyncio==1.3.0
+PyYAML==6.0.3
+setuptools==84.2.1
+websockets==15.0.1
+wheel==0.48.0
+
+# Host source: LangBot v4.11.4, commit
+# 3ac4eef3ec92f5d2acd13b2f0b3f51dbc5578e34. Its uv.lock pins
+# langbot-plugin==0.7.19, whereas the tested environment had 0.7.23.
+# To reproduce this exact narrow host-validation environment:
+#   python3.12 -m venv .venv
+#   .venv/bin/pip install -r requirements-host-validation.txt
+#   git checkout 3ac4eef3ec92f5d2acd13b2f0b3f51dbc5578e34  # LangBot checkout
+# This pins the relevant direct/runtime/test packages; it intentionally does
+# not claim to materialize LangBot's complete locked production environment.
