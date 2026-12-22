@@ -221,7 +221,8 @@ git clone https://github.com/E-SPower/langbot-espl2-adapter.git
 cd langbot-espl2-adapter
 python3.12 -m venv .venv
 . .venv/bin/activate
-python -m pip install -r requirements-host-validation.txt langbot==4.11.4
+python -m pip install langbot==4.11.4
+python -m pip install -r requirements-host-validation.txt
 python -c "from langbot.pkg.discover.engine import Component"
 PYTHONPATH=src python -m pytest tests -q
 ```
@@ -230,6 +231,10 @@ The import preflight is required for host acceptance: without LangBot,
 `test_manifest_is_a_component_manifest` skips instead of validating the host
 contract. CI installs the published LangBot 4.11.4 distribution, rather than
 depending on a workstation source checkout.
+These are intentionally two install steps: the recorded adapter environment
+uses SDK 0.7.23 in place of LangBot 4.11.4's declared 0.7.19 pin, as explained
+in `requirements-host-validation.txt`. This is compatibility test evidence,
+not a claim that the host's dependency lock is satisfied.
 
 For adapter-only development:
 

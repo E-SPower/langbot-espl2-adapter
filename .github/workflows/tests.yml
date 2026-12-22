@@ -18,7 +18,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install test dependencies and real LangBot host
-        run: python -m pip install -r requirements-host-validation.txt langbot==4.11.4
+        run: |
+          python -m pip install langbot==4.11.4
+          python -m pip install -r requirements-host-validation.txt
       - name: Require host manifest validator
         run: python -c "from langbot.pkg.discover.engine import Component; print(Component.__module__)"
       - name: Test exact checkout
